@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal de Carreira | Equity Research (Curitiba -> Faria Lima)</title>
+  <style>
+    :root {
+      --bg-main: #0B0E14;
+      --bg-card: #131722;
+      --bg-card-hover: #181D2B;
+      --bg-input: #0D111A;
+      --border: #2A2E39;
+      --text-primary: #E6EDF3;
+      --text-secondary: #8B949E;
+      --accent-green: #00C805;
+      --accent-green-dim: rgba(0, 200, 5, 0.14);
+      --accent-blue: #2962FF;
+      --accent-blue-dim: rgba(41, 98, 255, 0.15);
+      --accent-amber: #FF9800;
+      --accent-amber-dim: rgba(255, 152, 0, 0.14);
+      --accent-red: #FF5252;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* Top Header / Ticker Bar */
+    .topbar {
+      background-color: #07090D;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .ticker-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .ticker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .ticker-badge strong {
+      color: var(--text-primary);
+    }
+
+    .up { color: var(--accent-green); }
+    .info { color: var(--accent-blue); }
+    .warn { color: var(--accent-amber); }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* Hero Header */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 24px;
+      background: linear-gradient(145deg, #131722 0%, #0E121B 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .hero-title h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .hero-title p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      max-width: 680px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      transition: all 0.18s ease;
+    }
+
+    button:hover {
+      background-color: var(--bg-card-hover);
+      border-color: #424857;
+    }
+
+    button.btn-primary {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    button.btn-primary:hover {
+      background-color: #1E53E5;
+    }
+
+    button.btn-danger {
+      color: var(--accent-red);
+      border-color: rgba(255, 82, 82, 0.35);
+    }
+
+    button.btn-danger:hover {
+      background-color: rgba(255, 82, 82, 0.1);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background-color: #0A0D14;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+      transition: width 0.35s ease;
+    }
+
+    /* Tabs Navigation */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-card);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-blue-dim);
+      color: #6EA8FE;
+      border-color: rgba(41, 98, 255, 0.45);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Cards & Layouts */
+    .section-header {
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-green { background: var(--accent-green-dim); color: var(--accent-green); border: 1px solid rgba(0,200,5,0.3); }
+    .pill-blue { background: var(--accent-blue-dim); color: #6EA8FE; border: 1px solid rgba(41,98,255,0.3); }
+    .pill-amber { background: var(--accent-amber-dim); color: var(--accent-amber); border: 1px solid rgba(255,152,0,0.3); }
+
+    /* Interactive Checklist Items */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .task-item:hover {
+      border-color: #3E4556;
+    }
+
+    .task-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      min-width: 19px;
+      border: 2px solid #4A5264;
+      border-radius: 5px;
+      background-color: #080B10;
+      margin-top: 2px;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .task-item input[type="checkbox"]:checked {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .task-item input[type="checkbox"]:checked::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2.5px solid #05080B;
+      border-bottom: 2.5px solid #05080B;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .task-content {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .task-content strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .task-content span {
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: block;
+    }
+
+    .task-item.completed .task-content strong {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    /* Toggle UFPR vs FAE */
+    .uni-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #090C12;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      width: fit-content;
+      margin-bottom: 16px;
+    }
+
+    .uni-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .uni-btn.active {
+      background-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    .uni-box {
+      display: none;
+      background-color: rgba(41, 98, 255, 0.06);
+      border: 1px solid rgba(41, 98, 255, 0.25);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .uni-box.active {
+      display: block;
+    }
+
+    .uni-box h4 {
+      color: #6EA8FE;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .uni-box ul {
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .uni-box ul li strong {
+      color: var(--text-primary);
+    }
+
+    /* Schedule Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #0D111A;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.015);
+    }
+
+    /* Pomodoro Timer */
+    .pomodoro-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(135deg, #101624 0%, #131722 100%);
+      border: 1px solid rgba(41, 98, 255, 0.4);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent-green);
+      letter-spacing: 1px;
+    }
+
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Case Study / Metrics Grid */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .metric-box h4 {
+      color: var(--accent-amber);
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .metric-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Notes Area */
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 10px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .badge-inline {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background-color: #1F2636;
+      color: #93C5FD;
+      margin-right: 4px;
+    }
+
+    .free-tag {
+      background-color: rgba(0, 200, 5, 0.15);
+      color: var(--accent-green);
+    }
+
+    .paid-tag {
+      background-color: rgba(255, 152, 0, 0.15);
+      color: var(--accent-amber);
+    }
+
+    @media (max-width: 640px) {
+      .hero-title h1 { font-size: 20px; }
+      .timer-display { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Terminal Bar -->
+  <div class="topbar">
+    <div class="ticker-items">
+      <span class="ticker-badge">ORIGEM: <strong>CURITIBA (MRV / DP-ADM)</strong></span>
+      <span class="ticker-badge">ALVO: <strong class="up">EQUITY RESEARCH (SP / FARIA LIMA)</strong></span>
+      <span class="ticker-badge">GRADUAÇÃO 2027: <strong class="info">ECONOMIA NOTURNO (UFPR / FAE)</strong></span>
+      <span class="ticker-badge">CASE INICIAL: <strong class="warn">MRVE3</strong></span>
+    </div>
+    <div id="save-status" style="color: var(--accent-green);">● Progresso salvo localmente</div>
+  </div>
+
+  <div class="container">
+    <!-- Hero Section -->
+    <div class="hero">
+      <div class="hero-title">
+        <h1>Terminal de Carreira: Equity Research (Sell-Side)</h1>
+        <p>Roteiro estratégico personalizado para sair do Administrativo da MRV em Curitiba, dominar Contabilidade, Excel e Inglês com orçamento zero, e conquistar uma cadeira de Analista de Ações em São Paulo.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="exportProgress()">Exportar Backup (.JSON)</button>
+        <button class="btn-danger" onclick="resetProgress()">Resetar Tudo</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Progresso Geral do Plano</div>
+        <div class="kpi-value up" id="kpi-percent">0%</div>
+        <div class="kpi-sub" id="kpi-count">0 de 0 marcos concluídos</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="kpi-bar"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Foco Imediato (Fase 1)</div>
+        <div class="kpi-value" style="font-size: 18px; color: #6EA8FE;">Migração Interna + Base</div>
+        <div class="kpi-sub">Sair do DP para FP&A/Controladoria na MRV e perder o medo do Excel.</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Meta de Estudo Semanal</div>
+        <div class="kpi-value" style="font-size: 22px;">10h – 12h / sem</div>
+        <div class="kpi-sub">30m almoço + 1h15 noite (seg-sex) + 3h no fim de semana.</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Janela de Salto para SP</div>
+        <div class="kpi-value warn" style="font-size: 22px;">2029 – 2030</div>
+        <div class="kpi-sub">Summer Internship em Bancos (BTG, Itaú BBA, XP, Safra, BofA).</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-roadmap', this)">1. Roadmap (2026–2030+)</button>
+      <button class="tab-btn" onclick="switchTab('tab-rotina', this)">2. Rotina Realista & Timer</button>
+      <button class="tab-btn" onclick="switchTab('tab-trilha', this)">3. Trilha Técnica (Grátis → Pago)</button>
+      <button class="tab-btn" onclick="switchTab('tab-mrv', this)">4. Case MRV (1º Relatório)</button>
+      <button class="tab-btn" onclick="switchTab('tab-notas', this)">5. Diário de Teses & Notas</button>
+    </div>
+
+    <!-- TAB 1: ROADMAP -->
+    <div id="tab-roadmap" class="tab-panel active">
+      <div class="section-header">
+        <h2>Mapa de Execução em 4 Fases</h2>
+        <p>Marque cada etapa concluída. Seu progresso é salvo automaticamente neste navegador.</p>
+      </div>
+
+      <!-- Fase 1 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Fase 1: Sobrevivência, Base Técnica e Virada na MRV</div>
+          <span class="pill pill-amber">AGORA – DEZ/2026</span>
+        </div>
+        <ul class="task-list">
+          <li class="task-item">
+            <input type="checkbox" id="t1_1" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Mapear áreas financeiras da MRV em Curitiba</strong>
+              <span>Identificar gestores de Controladoria, FP&A (Planejamento Financeiro), Orçamento de Obras ou Crédito Imobiliário na regional. Conversar com seu gestor sobre interesse em migração interna.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t1_2" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Destravar o Excel na prática (Zero medo, menos mouse)</strong>
+              <span>Praticar PROCV/PROCX, SOMASES, ÍNDICE+CORRESP, Tabela Dinâmica e atalhos de teclado (Ctrl+Setas, Alt+=, F2, F4) recriando planilhas reais do zero.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t1_3" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Dominar os 3 Demonstrativos Financeiros (Nível Básico/Intermediário)</strong>
+              <span>Aprender do zero como se conectam DRE (Lucro), Balanço Patrimonial (Ativos/Dívida) e DFC (Caixa real) usando aulas gratuitas no YouTube.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t1_4" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Ler os últimos 4 Releases de Resultados da MRV (MRVE3)</strong>
+              <span>Baixar no site de RI da MRV e assistir à gravação da teleconferência de resultados, anotando as perguntas feitas pelos analistas de bancos.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t1_5" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Subir Inglês de A2/B1 para B2 (Leitura Financeira)</strong>
+              <span>Criar rotina diária de leitura de notícias financeiras em inglês e vocabulário corporativo sem gastar nada.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Fase 2 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Fase 2: Entrada na Graduação Noturna & Primeiro Estágio Financeiro</div>
+          <span class="pill pill-blue">2027 (1º ANO FACUL)</span>
+        </div>
+
+        <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
+          Selecione abaixo seu cenário de faculdade para ver a estratégia específica de networking e entidades:
+        </p>
+
+        <div class="uni-toggle-wrap">
+          <button class="uni-btn active" id="btn-ufpr" onclick="selectUni('ufpr')">Plano A: UFPR (Noturno)</button>
+          <button class="uni-btn" id="btn-fae" onclick="selectUni('fae')">Plano B: FAE (Noturno)</button>
+        </div>
+
+        <div id="box-ufpr" class="uni-box active">
+          <h4>Estratégia UFPR — Ciências Econômicas (Noturno)</h4>
+          <ul>
+            <li><strong>Liga de Mercado Financeiro (LMF UFPR):</strong> É sua prioridade número 1 no primeiro semestre. É o principal canal de recrutamento de bancos e gestoras dentro da federal.</li>
+            <li><strong>Empresa Júnior (EJECON):</strong> Excelente plano alternativo se não passar na Liga de primeira, para ganhar experiência em projetos e consultoria financeira.</li>
+            <li><strong>CFA Institute Research Challenge:</strong> Tente entrar na equipe da UFPR que disputa essa competição global de Equity Research — chegar à final nacional abre portas imediatas em SP.</li>
+            <li><strong>Vantagem do Noturno:</strong> Você pode sair do cargo efetivo de Auxiliar na MRV e aceitar um estágio financeiro em horário comercial logo no 1º ou 2º período.</li>
+          </ul>
+        </div>
+
+        <div id="box-fae" class="uni-box">
+          <h4>Estratégia FAE Centro Universitário — Economia (Noturno)</h4>
+          <ul>
+            <li><strong>Perfil Corporativo Forte:</strong> A FAE tem forte conexão com o empresariado e o mercado financeiro de Curitiba. Aproveite os eventos de carreira e professores que atuam no mercado.</li>
+            <li><strong>Liga Financeira / Núcleo de Investimentos da FAE:</strong> Engaje-se imediatamente nas iniciativas de finanças e mercado de capitais da instituição para construir portfólio.</li>
+            <li><strong>Competições Externas Abertas:</strong> Participe de desafios nacionais de valuation (Constellation Challenge, Desafio XP, Desafio BTG) mesmo fora da federal — o que vale é a qualidade do seu modelo em Excel.</li>
+            <li><strong>Vantagem do Noturno:</strong> Como o curso noturno da FAE é muito voltado a quem trabalha, você terá facilidade para conciliar estágios de 6h em gestoras ou áreas de RI de Curitiba desde o 1º ano.</li>
+          </ul>
+        </div>
+
+        <ul class="task-list">
+          <li class="task-item">
+            <input type="checkbox" id="t2_1" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Ingressar na Liga de Mercado Financeiro da faculdade (UFPR ou FAE)</strong>
+              <span>Participar do processo seletivo logo na primeira semana de aula e assumir análise de algum setor (preferencialmente Construção Civil / Real Estate, onde você já tem vivência).</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t2_2" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Conseguir estágio na área financeira (Curitiba)</strong>
+              <span>Aplicar para estágios em Controladoria, FP&A, Tesouraria ou Análise de Crédito. Com sua experiência prévia na MRV + faculdade em curso, você sai na frente dos calouros sem experiência.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t2_3" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Aprender SQL básico para extração e cruzamento de dados</strong>
+              <span>Evoluir de "apenas rodar relatório pronto" para escrever consultas usando SELECT, WHERE, GROUP BY e JOIN.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Fase 3 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Fase 3: Tração em Curitiba & Book de Teses</div>
+          <span class="pill pill-blue">2028 – 2029</span>
+        </div>
+        <ul class="task-list">
+          <li class="task-item">
+            <input type="checkbox" id="t3_1" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Migrar para estágio alvo em Curitiba (Buy-Side, RI ou M&A)</strong>
+              <span>Mirar em gestoras de recursos independentes/Multi-Family Offices de Curitiba, boutiques de M&A locais ou área de Relações com Investidores (RI) de empresas listadas no PR (Copel, Sanepar, Rumo, O Boticário).</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t3_2" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Construir seu "Book de Teses" (3 Relatórios + Modelos DCF)</strong>
+              <span>Escrever 3 relatórios completos (3 a 5 páginas cada) com tese de Compra/Venda e modelo em Excel (DCF + Múltiplos) de empresas reais (ex: MRV, Copel, Rumo).</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t3_3" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Investir em treinamento avançado de Modelagem Financeira</strong>
+              <span>Com a bolsa de estágio, investir em um curso prático de modelagem financeira e valuation para refinar o padrão Faria Lima (formatação, projeção de dívida e capital de giro).</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Fase 4 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Fase 4: O Salto para São Paulo (Summer Job & Efetivação)</div>
+          <span class="pill pill-green">2029 – 2030+</span>
+        </div>
+        <ul class="task-list">
+          <li class="task-item">
+            <input type="checkbox" id="t4_1" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Aplicar para Summer Internship em Bancos de Investimento (SP)</strong>
+              <span>Inscrever-se entre agosto e outubro (no penúltimo ano da faculdade) para estágio de férias (dez-fev) no BTG Pactual, Itaú BBA, XP, Safra, Bank of America, Morgan Stanley ou Goldman Sachs.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t4_2" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Passar no Teste Técnico de Modelagem e Pitch de Ação</strong>
+              <span>Apresentar sua tese de investimento em 5 minutos (inclusive em inglês) e montar um modelo financeiro cronometrado na entrevista.</span>
+            </div>
+          </li>
+          <li class="task-item">
+            <input type="checkbox" id="t4_3" onchange="toggleTask(this)">
+            <div class="task-content">
+              <strong>Mudança para São Paulo & Certificação CNPI</strong>
+              <span>Após efetivação como Analista Júnior de Equity Research, realizar as provas da APIMEC (CNPI Conteúdo Brasileiro e Global) para poder assinar relatórios de análise.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TAB 2: ROTINA E CRONOGRAMA -->
+    <div id="tab-rotina" class="tab-panel">
+      <div class="section-header">
+        <h2>Rotina Realista (Sem Queimar Largada)</h2>
+        <p>Adaptada exatamente aos seus horários: saída às 06:40, trabalho 08:00–18:00 na MRV, chegada às 18:50.</p>
+      </div>
+
+      <!-- Pomodoro Widget -->
+      <div class="pomodoro-box">
+        <div>
+          <div style="font-size: 12px; font-family: var(--font-mono); color: var(--text-secondary);">TIMER DE FOCO NOTURNO (POMODORO)</div>
+          <div class="timer-display" id="timer-display">45:00</div>
+          <div id="timer-mode" style="font-size: 12px; color: #6EA8FE;">Modo: Bloco Profundo (45 min estudo / 10 min pausa)</div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-primary" onclick="startTimer()">Iniciar</button>
+          <button onclick="pauseTimer()">Pausar</button>
+          <button onclick="setTimerMode(45, 'Bloco Profundo (45m)')">45m Estudo</button>
+          <button onclick="setTimerMode(25, 'Sprint Rápido (25m)')">25m Sprint</button>
+          <button onclick="setTimerMode(10, 'Descanso (10m)')">10m Pausa</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Grade Semanal Otimizada (11h30 líquidas por semana)</div>
+          <span class="pill pill-green">SUSTENTÁVEL</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dia</th>
+                <th>Almoço (30–40 min)</th>
+                <th>Noite (19:45 – 21:00 | 1h15)</th>
+                <th>Objetivo do Dia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Segunda</strong></td>
+                <td>Leitura: Brazil Journal / InfoMoney + 10 min vocabulário inglês financeiro</td>
+                <td><strong>Contabilidade Básica</strong> (Aulas YouTube: Estrutura de DRE e Balanço)</td>
+                <td>Entender como o lucro e o patrimônio são registrados.</td>
+              </tr>
+              <tr>
+                <td><strong>Terça</strong></td>
+                <td>Podcast financeiro no fone (ex: Stock Pickers / Market Makers)</td>
+                <td><strong>Excel Prático</strong> (Replicar tabelas sem mouse + PROCV/SOMASES)</td>
+                <td>Ganhar velocidade e confiança total no teclado.</td>
+              </tr>
+              <tr>
+                <td><strong>Quarta</strong></td>
+                <td>Ler 5 páginas de um Release de Resultados da MRV</td>
+                <td><strong>Contabilidade & Indicadores</strong> (EBITDA, Dívida Líquida, Margens, ROE)</td>
+                <td>Conectar a teoria contábil com os números reais da MRV.</td>
+              </tr>
+              <tr>
+                <td><strong>Thursday</strong></td>
+                <td>Flashcards de Inglês (termos: <em>Revenue, Guidance, Cash Burn, Backlog</em>)</td>
+                <td><strong>Inglês + SQL</strong> (45m inglês leitura/listening + 30m SQL básico)</td>
+                <td>Destravar leitura de relatórios internacionais e consultas SQL.</td>
+              </tr>
+              <tr>
+                <td><strong>Sexta</strong></td>
+                <td>Revisão leve das anotações da semana</td>
+                <td><strong>Descanso Livre</strong> (Sem culpa — essencial para manter consistência)</td>
+                <td>Recuperação mental após semana puxada de trabalho.</td>
+              </tr>
+              <tr>
+                <td><strong>Sábado</strong></td>
+                <td><em>Manhã livre / rotina pessoal</em></td>
+                <td><strong>Bloco Prático (14:00 – 16:30 | 2h30):</strong> Montar planilhas do zero copiando os números da MRV no Excel</td>
+                <td>Transformar teoria em habilidade prática visível.</td>
+              </tr>
+              <tr>
+                <td><strong>Domingo</strong></td>
+                <td><em>Almoço / descanso</em></td>
+                <td><strong>Revisão & Planejamento (17:00 – 18:30 | 1h30):</strong> Assistir a um vídeo de tese de ações + organizar semana</td>
+                <td>Consolidar aprendizado e preparar metas da segunda-feira.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Regra de Ouro para 2027 (Quando começar a faculdade à noite)</div>
+          <span class="pill pill-amber">AJUSTE DE ROTA</span>
+        </div>
+        <p style="font-size: 14px; color: var(--text-secondary);">
+          Quando as aulas da UFPR ou FAE começarem à noite, seu bloco noturno passará a ser a própria faculdade e as reuniões da <strong>Liga de Mercado Financeiro</strong>. Nesse momento, transfira o estudo técnico individual para o <strong>horário de almoço (45 min)</strong> e para <strong>4 horas no fim de semana</strong> — e, assim que conseguir um estágio de 6h/dia, você ganhará 2 horas livres extras no fim da tarde.
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 3: TRILHA TÉCNICA -->
+    <div id="tab-trilha" class="tab-panel">
+      <div class="section-header">
+        <h2>Trilha de Aprendizado: Custo Zero → Investimento Futuro</h2>
+        <p>Comece hoje sem gastar R$ 1,00. Só compre cursos pagos quando já estiver recebendo bolsa de estágio.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Contabilidade & Valuation -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">1. Contabilidade & Valuation</div>
+            <span class="pill pill-green">PRIORIDADE #1</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+            Você parte do zero. Não pule direto para Valuation sem entender Contabilidade.
+          </p>
+          <div style="margin-bottom: 12px;">
+            <span class="badge-inline free-tag">GRÁTIS (AGORA)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li><strong>YouTube - Eduardo Cavalcanti / Fundamentei:</strong> Excelente para entender análise de balanços na prática.</li>
+              <li><strong>YouTube - Fabio Holder (Canal do Holder):</strong> Ótima didática gratuita sobre contabilidade básica e indicadores.</li>
+              <li><strong>YouTube - Aswath Damodaran (Aulas NYU):</strong> O "pai do Valuation" disponibiliza seus cursos inteiros de graça (use legendas em inglês para treinar o idioma junto).</li>
+            </ul>
+          </div>
+          <div>
+            <span class="badge-inline paid-tag">PAGO (QUANDO ESTAGIAR)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li>Cursos práticos de <strong>Modelagem Financeira e Valuation</strong> (ex: Saint Paul, FK Partners, Wall Street Prep ou cursos focados em Equity Research).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Excel para Equity Research -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">2. Excel (De Inseguro a Expert)</div>
+            <span class="pill pill-blue">FERRAMENTA DIÁRIA</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+            Você já tem a base teórica. Falta repetição muscular para ganhar confiança.
+          </p>
+          <div style="margin-bottom: 12px;">
+            <span class="badge-inline free-tag">GRÁTIS (AGORA)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li><strong>Desafio "Desplugue o Mouse":</strong> Treine navegar, selecionar intervalos (Ctrl+Shift+Setas), formatar e somar (Alt+=) apenas pelo teclado.</li>
+              <li><strong>YouTube - ExcelIsFun / Hashtag Treinamentos:</strong> Pratique fórmulas financeiras (VPL, TIR, PGTO) e fórmulas lógicas aninhadas (SE + E/OU + ÍNDICE/CORRESP).</li>
+              <li><strong>Exercício Ouro:</strong> Baixe a planilha de fundamentos (Excel) no site de RI da MRV e tente reconstruir as abas de DRE e Dívida do zero.</li>
+            </ul>
+          </div>
+          <div>
+            <span class="badge-inline paid-tag">PAGO (FUTURO)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li>Treinamento de <strong>Financial Modeling Best Practices</strong> (padrão FAST / Wall Street).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Inglês A2/B1 -> C1 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">3. Inglês (A2/B1 → C1 Financeiro)</div>
+            <span class="pill pill-amber">OBRIGATÓRIO SP</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+            Bancos escrevem relatórios em inglês. Foque em vocabulário corporativo e leitura.
+          </p>
+          <div style="margin-bottom: 12px;">
+            <span class="badge-inline free-tag">GRÁTIS (AGORA)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li><strong>Versão em Inglês dos Releases da MRV:</strong> O site de RI da MRV tem exatamente o mesmo relatório em Português e Inglês. Leia os dois lado a lado!</li>
+              <li><strong>Anki (App Gratuito):</strong> Crie baralhos de repetição espaçada com expressões de finanças (<em>YoY, QoQ, Bottom line, Top line, Guidance, Leverage</em>).</li>
+              <li><strong>YouTube - CNBC / Bloomberg Television:</strong> Deixe rodando 15 min por dia para acostumar o ouvido ao ritmo do mercado.</li>
+            </ul>
+          </div>
+          <div>
+            <span class="badge-inline paid-tag">PAGO (FUTURO)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li>Aulas particulares de conversação focadas em <em>Business English</em> e entrevistas.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SQL & Dados -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">4. SQL (De Extrator a Analista)</div>
+            <span class="pill pill-blue">DIFERENCIAL</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+            Como você já tira relatórios no trabalho, entender o que acontece por trás vai te destacar.
+          </p>
+          <div style="margin-bottom: 12px;">
+            <span class="badge-inline free-tag">GRÁTIS (AGORA)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li><strong>SQLBolt (site gratuito interativo):</strong> Em 1 semana fazendo 20 min por dia no navegador, você aprende SELECT, WHERE, JOIN e agregações (SUM, COUNT, AVG).</li>
+              <li><strong>YouTube - Curso em Vídeo (Gustavo Guanabara - MySQL):</strong> Didática perfeita para entender bancos de dados relacionais do zero.</li>
+            </ul>
+          </div>
+          <div>
+            <span class="badge-inline paid-tag">PAGO (OPCIONAL)</span>
+            <ul style="padding-left: 18px; margin-top: 6px; font-size: 13.5px; color: var(--text-secondary);">
+              <li>Não precisa gastar dinheiro com SQL para Equity Research — o gratuito já cobre 100% do necessário (o foco principal é Excel + Contabilidade).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CASE MRV -->
+    <div id="tab-mrv" class="tab-panel">
+      <div class="section-header">
+        <h2>Sua Vantagem Injusta: Estudo de Caso MRV (MRVE3)</h2>
+        <p>Você trabalha dentro de uma das empresas mais acompanhadas pelos bancos na B3. Use isso para construir seu primeiro relatório de Equity Research.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Passo a Passo para Montar Seu 1º Relatório sobre a MRV</div>
+          <span class="pill pill-green">PORTFÓLIO PRÁTICO</span>
+        </div>
+        <ol style="padding-left: 20px; color: var(--text-secondary); font-size: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <li><strong style="color: var(--text-primary);">Acesse o RI da MRV:</strong> Pesquise no Google por <em>"RI MRV Central de Resultados"</em> e baixe o <strong>Release de Resultados</strong> e a <strong>Planilha de Fundamentos</strong> do último trimestre.</li>
+          <li><strong style="color: var(--text-primary);">Entenda o Modelo de Negócio:</strong> Separe a operação Brasil (MRV Incorporação / Sensia / Urba — muito ligada ao programa Minha Casa Minha Vida e taxa Selic) da operação nos EUA (Resia).</li>
+          <li><strong style="color: var(--text-primary);">Analise os 5 Indicadores-Chave do Setor (abaixo):</strong> É nisso que os analistas de BTG, Itaú BBA e XP focam quando avaliam uma construtora.</li>
+          <li><strong style="color: var(--text-primary);">Escreva um Resumo de 2 Páginas (One-Pager):</strong> Estruture em: <em>1) Tese de Investimento (Por que comprar ou não?), 2) Destaques Operacionais, 3) Principais Riscos (juros, custo de obra INCC, queima de caixa) e 4) Valuation por Múltiplos (P/VP e P/L)</em>.</li>
+        </ol>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <h4>1. VSO (Vendas Sobre Oferta)</h4>
+            <p>Mede a velocidade de venda dos imóveis disponíveis. Se a VSO sobe (ex: acima de 20%-25% no trimestre), mostra demanda forte e giro rápido de estoque.</p>
+          </div>
+          <div class="metric-box">
+            <h4>2. Margem Bruta & Margem REF</h4>
+            <p>Mostra quanto sobra da venda após o custo da obra. A Margem REF (Resultados a Apropriar) indica o lucro futuro das vendas já feitas que ainda vão passar pela DRE.</p>
+          </div>
+          <div class="metric-box">
+            <h4>3. Geração / Queima de Caixa</h4>
+            <p>Em construção civil, lucro contábil não é caixa. Analistas olham obsessivamente se a MRV está gerando caixa livre ou queimando caixa para financiar obras e terrenos.</p>
+          </div>
+          <div class="metric-box">
+            <h4>4. Carteira Pró-Soluto</h4>
+            <p>É o financiamento direto que a construtora dá ao cliente na entrada. Se cresce demais ou tem inadimplência alta, pressiona o caixa da empresa.</p>
+          </div>
+          <div class="metric-box">
+            <h4>5. Alavancagem (Dívida Líquida / PL)</h4>
+            <p>Como o setor usa muito capital, acompanha-se o tamanho da dívida frente ao Patrimônio Líquido e o impacto da taxa Selic nas despesas financeiras.</p>
+          </div>
+          <div class="metric-box">
+            <h4>6. Múltiplo P/VP (Preço / Valor Patrimonial)</h4>
+            <p>Construtoras costumam ser avaliadas pelo P/VP comparado ao ROE (Retorno sobre Patrimônio). Se o ROE melhora, o P/VP tende a expandir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: DIÁRIO DE TESES E NOTAS -->
+    <div id="tab-notas" class="tab-panel">
+      <div class="section-header">
+        <h2>Bloco de Notas & Diário de Evolução</h2>
+        <p>Use este espaço para anotar nomes de gestores da MRV para conversar, dúvidas de contabilidade ou rascunhos da sua primeira tese. Salvo automaticamente.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Anotações Estratégicas & Networking</div>
+          <span class="pill pill-blue">AUTO-SAVE</span>
+        </div>
+        <textarea id="user-notes" placeholder="Ex:&#10;- Pessoas da Controladoria/FP&A da MRV em Curitiba para pedir um café: ...&#10;- Dúvidas da aula de Contabilidade desta semana: ...&#10;- Pontos que chamaram atenção no último Release da MRV: ..." oninput="saveNotes()"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'equity_research_roadmap_v1';
+
+    let appState = {
+      tasks: {},
+      uni: 'ufpr',
+      notes: ''
+    };
+
+    // Load from localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Erro ao carregar dados:', e);
+      }
+
+      // Apply checkboxes
+      const checkboxes = document.querySelectorAll('.task-item input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        if (appState.tasks[cb.id]) {
+          cb.checked = true;
+          cb.closest('.task-item').classList.add('completed');
+        }
+      });
+
+      // Apply University toggle
+      if (appState.uni) {
+        selectUni(appState.uni, false);
+      }
+
+      // Apply Notes
+      if (appState.notes) {
+        document.getElementById('user-notes').value = appState.notes;
+      }
+
+      updateKPIs();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const status = document.getElementById('save-status');
+        status.textContent = '● Salvo agora';
+        setTimeout(() => {
+          status.textContent = '● Progresso salvo localmente';
+        }, 1500);
+      } catch (e) {
+        console.error('Erro ao salvar:', e);
+      }
+    }
+
+    function toggleTask(checkbox) {
+      const item = checkbox.closest('.task-item');
+      if (checkbox.checked) {
+        item.classList.add('completed');
+        appState.tasks[checkbox.id] = true;
+      } else {
+        item.classList.remove('completed');
+        delete appState.tasks[checkbox.id];
+      }
+      saveState();
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      const all = document.querySelectorAll('.task-item input[type="checkbox"]');
+      const checked = document.querySelectorAll('.task-item input[type="checkbox"]:checked');
+      const total = all.length;
+      const done = checked.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('kpi-percent').textContent = pct + '%';
+      document.getElementById('kpi-count').textContent = `${done} de ${total} marcos concluídos`;
+      document.getElementById('kpi-bar').style.width = pct + '%';
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function selectUni(uni, shouldSave = true) {
+      appState.uni = uni;
+      document.getElementById('btn-ufpr').classList.toggle('active', uni === 'ufpr');
+      document.getElementById('btn-fae').classList.toggle('active', uni === 'fae');
+      document.getElementById('box-ufpr').classList.toggle('active', uni === 'ufpr');
+      document.getElementById('box-fae').classList.toggle('active', uni === 'fae');
+      if (shouldSave) saveState();
+    }
+
+    function saveNotes() {
+      appState.notes = document.getElementById('user-notes').value;
+      saveState();
+    }
+
+    function exportProgress() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "plano-equity-research-backup.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function resetProgress() {
+      if (confirm('Tem certeza que deseja zerar todos os checkboxes e anotações?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = { tasks: {}, uni: 'ufpr', notes: '' };
+        document.querySelectorAll('.task-item input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+          cb.closest('.task-item').classList.remove('completed');
+        });
+        document.getElementById('user-notes').value = '';
+        selectUni('ufpr', false);
+        updateKPIs();
+      }
+    }
+
+    // Pomodoro Timer Logic
+    let timerSeconds = 45 * 60;
+    let timerInterval = null;
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          alert('Tempo concluído! Faça uma pausa ou registre seu progresso.');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function setTimerMode(minutes, label) {
+      pauseTimer();
+      timerSeconds = minutes * 60;
+      document.getElementById('timer-mode').textContent = 'Modo: ' + label;
+      updateTimerDisplay();
+    }
+
+    // Initialize
+    loadState();
+  </script>
+</body>
+</html>
